@@ -241,7 +241,7 @@ public class JdbcIpcTest {
             connection -> connection.qx("{x}", 7)
         };
         for (Query query : queries) {
-            try (JdbcLoopback session = new JdbcLoopback(peer -> request(peer))) {
+            try (JdbcLoopback session = new JdbcLoopback(JdbcLoopback::request)) {
                 assertThrows(SQLException.class, () -> query.run(session.connection));
                 assertTrue(session.connection.isClosed());
                 assertThrows(SQLException.class, () -> query.run(session.connection));
