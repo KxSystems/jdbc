@@ -486,7 +486,7 @@ public class cs extends ps implements CallableStatement{
  public short getShort(int i)throws SQLException{return 0;}
  public int getInt(int i)throws SQLException{return 0;}
  public long getLong(int i)throws SQLException{return 0;}
- public float getFloat(int i)throws SQLException{return(float)0.0;}
+ public float getFloat(int i)throws SQLException{return 0.0f;}
  public double getDouble(int i)throws SQLException{return 0.0;}
  /**
   * @deprecated depreciated in CallableStatement
