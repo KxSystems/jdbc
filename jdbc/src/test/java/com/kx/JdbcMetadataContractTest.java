@@ -199,11 +199,11 @@ public class JdbcMetadataContractTest {
     @Test
     public void databaseMetaDataRejectsUnsupportedOperations() throws Exception {
         DatabaseMetaData api = new jdbc().new dm(null);
-        assertThrows(SQLFeatureNotSupportedException.class, () -> api.getRowIdLifetime());
+        assertThrows(SQLFeatureNotSupportedException.class, api::getRowIdLifetime);
         assertThrows(SQLFeatureNotSupportedException.class, () -> api.getSchemas("id", "id"));
-        assertThrows(SQLFeatureNotSupportedException.class, () -> api.supportsStoredFunctionsUsingCallSyntax());
-        assertThrows(SQLFeatureNotSupportedException.class, () -> api.autoCommitFailureClosesAllResultSets());
-        assertThrows(SQLFeatureNotSupportedException.class, () -> api.getClientInfoProperties());
+        assertThrows(SQLFeatureNotSupportedException.class, api::supportsStoredFunctionsUsingCallSyntax);
+        assertThrows(SQLFeatureNotSupportedException.class, api::autoCommitFailureClosesAllResultSets);
+        assertThrows(SQLFeatureNotSupportedException.class, api::getClientInfoProperties);
         assertThrows(SQLFeatureNotSupportedException.class, () -> api.getFunctions("id", "id", "id"));
         assertThrows(SQLFeatureNotSupportedException.class, () -> api.getFunctionColumns("id", "id", "id", "id"));
         assertThrows(SQLFeatureNotSupportedException.class, () -> api.unwrap(Object.class));

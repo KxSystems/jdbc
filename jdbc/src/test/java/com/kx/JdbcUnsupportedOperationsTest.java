@@ -30,18 +30,18 @@ public class JdbcUnsupportedOperationsTest {
         try (JdbcLoopback session = JdbcLoopback.idle()) {
             Connection api = session.connection;
             assertThrows(SQLException.class, () -> api.setCatalog("id"));
-            assertThrows(SQLException.class, () -> api.getCatalog());
-            assertThrows(SQLException.class, () -> api.setSavepoint());
+            assertThrows(SQLException.class, api::getCatalog);
+            assertThrows(SQLException.class, api::setSavepoint);
             assertThrows(SQLException.class, () -> api.setSavepoint("id"));
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.createClob());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.createBlob());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.createNClob());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.createSQLXML());
+            assertThrows(SQLFeatureNotSupportedException.class, api::createClob);
+            assertThrows(SQLFeatureNotSupportedException.class, api::createBlob);
+            assertThrows(SQLFeatureNotSupportedException.class, api::createNClob);
+            assertThrows(SQLFeatureNotSupportedException.class, api::createSQLXML);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.createArrayOf("id", new Object[0]));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.createStruct("id", new Object[0]));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.unwrap(Object.class));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.isWrapperFor(Object.class));
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.getNetworkTimeout());
+            assertThrows(SQLFeatureNotSupportedException.class, api::getNetworkTimeout);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setNetworkTimeout(Runnable::run, 1));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.abort(Runnable::run));
         }
@@ -94,13 +94,13 @@ public class JdbcUnsupportedOperationsTest {
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setBlob(1, (Blob) null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setClob(1, (Clob) null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setArray(1, null));
-            assertThrows(SQLException.class, () -> api.getMetaData());
+            assertThrows(SQLException.class, api::getMetaData);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setDate(1, null, null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setTime(1, null, null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setTimestamp(1, null, null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setNull(1, Types.INTEGER, "id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setURL(1, null));
-            assertThrows(SQLException.class, () -> api.getParameterMetaData());
+            assertThrows(SQLException.class, api::getParameterMetaData);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setRowId(1, null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setNString(1, "id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.setNCharacterStream(1, (Reader) null, 1L));
@@ -293,7 +293,7 @@ public class JdbcUnsupportedOperationsTest {
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getAsciiStream("id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getUnicodeStream("id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getBinaryStream("id"));
-            assertThrows(SQLException.class, () -> api.getCursorName());
+            assertThrows(SQLException.class, api::getCursorName);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getCharacterStream(1));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getCharacterStream("id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getBigDecimal(1));
@@ -326,7 +326,7 @@ public class JdbcUnsupportedOperationsTest {
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getURL("id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getRowId(1));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getRowId("id"));
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.getHoldability());
+            assertThrows(SQLFeatureNotSupportedException.class, api::getHoldability);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getNClob(1));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getNClob("id"));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.getSQLXML(1));
@@ -353,9 +353,9 @@ public class JdbcUnsupportedOperationsTest {
     public void resultSetRejectsReadOnlyRowUpdatesByIndex() throws Exception {
         try (ResultSet api = new jdbc().new rs(null, new Object[]{false, JdbcLoopback.table(7)})) {
             assertTrue(api.next());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.rowUpdated());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.rowInserted());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.rowDeleted());
+            assertThrows(SQLFeatureNotSupportedException.class, api::rowUpdated);
+            assertThrows(SQLFeatureNotSupportedException.class, api::rowInserted);
+            assertThrows(SQLFeatureNotSupportedException.class, api::rowDeleted);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateNull(1));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateBoolean(1, true));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateByte(1, (byte) 1));
@@ -382,13 +382,13 @@ public class JdbcUnsupportedOperationsTest {
     public void resultSetRejectsReadOnlyRowUpdatesByIndexPart2() throws Exception {
         try (ResultSet api = new jdbc().new rs(null, new Object[]{false, JdbcLoopback.table(7)})) {
             assertTrue(api.next());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.insertRow());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateRow());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.deleteRow());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.refreshRow());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.cancelRowUpdates());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.moveToInsertRow());
-            assertThrows(SQLFeatureNotSupportedException.class, () -> api.moveToCurrentRow());
+            assertThrows(SQLFeatureNotSupportedException.class, api::insertRow);
+            assertThrows(SQLFeatureNotSupportedException.class, api::updateRow);
+            assertThrows(SQLFeatureNotSupportedException.class, api::deleteRow);
+            assertThrows(SQLFeatureNotSupportedException.class, api::refreshRow);
+            assertThrows(SQLFeatureNotSupportedException.class, api::cancelRowUpdates);
+            assertThrows(SQLFeatureNotSupportedException.class, api::moveToInsertRow);
+            assertThrows(SQLFeatureNotSupportedException.class, api::moveToCurrentRow);
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateRef(1, null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateBlob(1, (Blob) null));
             assertThrows(SQLFeatureNotSupportedException.class, () -> api.updateClob(1, (Clob) null));
