@@ -1,0 +1,71 @@
+name: Build and analyze
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (Java ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: '8'
+            java-versions: '8'
+          - java: '21'
+            # Java 8 supplies the platform classes for Sonar's Java analysis.
+            java-versions: |
+              8
+              21
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-versions }}
+          cache: maven
+
+      # The javakdb 1.0 coordinates in jdbc/pom.xml are unavailable on Maven Central.
+      - name: Check out javakdb 1.0
+        uses: actions/checkout@v5
+        with:
+          repository: KxSystems/javakdb
+          ref: ac74a4b35a97ad186bb6667eef35697ec443561e # Tag 1.0
+          path: .ci-deps/javakdb
+          persist-credentials: false
+
+      - name: Install javakdb into the runner's local Maven repository
+        run: >-
+          mvn -B -ntp -f .ci-deps/javakdb/pom.xml
+          -Dmaven.test.skip=true -Dmaven.javadoc.skip=true install
+
+      - name: Build both modules and run tests
+        run: mvn -B -ntp clean install
+
+      - name: Submit to SonarQube Cloud
+        if: >-
+          matrix.java == '21' && github.repository == 'KxSystems/jdbc' && env.SONAR_TOKEN != '' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY || 'KxSystems_jdbc' }}
+        run: >-
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=kxsystems
+          -Dsonar.projectKey="$SONAR_PROJECT_KEY"
+          -Dsonar.java.jdkHome="$JAVA_HOME_8_X64"
+          -Dsonar.coverage.exclusions=**/jdbcexamples/**
