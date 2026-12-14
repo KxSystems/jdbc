@@ -33,6 +33,7 @@ public class jdbc implements Driver{
 private static final String CLOSED="Closed";
 private static final int MAJOR_VERSION=2;
 private static final int MINOR_VERSION=0;
+private static final int Q_TIMESTAMP=12;
 static void O(String s){System.out.println(s);}
 public int getMajorVersion(){return MAJOR_VERSION;}
 public int getMinorVersion(){return MINOR_VERSION;}
@@ -47,7 +48,7 @@ public Connection connect(String s,Properties p)throws SQLException{
 public DriverPropertyInfo[]getPropertyInfo(String s,Properties p)throws SQLException{return new DriverPropertyInfo[0];}
 static{try{DriverManager.registerDriver(new jdbc());}catch(Exception e){O(e.getMessage());}}
 static final int[]SQLTYPE={0,16,0,0,-2,5,4,-5,7,8,0,12,0,0,91,93,0,0,0,92};
-static final String[]TYPE={"","boolean","","","byte","short","int","long","real","float","char","symbol","","month","date","timestamp","","minute","second","time"};
+static final String[]TYPE={"","boolean","","","byte","short","int","long","real","float","char","symbol","timestamp","month","date","timestamp","","minute","second","time"};
 
 /**
  * default contructor for driver, not action taken
@@ -662,7 +663,12 @@ public class rs implements ResultSet{
  public String getString(int i)throws SQLException{Object x=getObject(i);return x==null?null:x.toString();}
  public Date getDate(int i)throws SQLException{return(Date)getObject(i);}
  public Time getTime(int i)throws SQLException{return(Time)getObject(i);}
- public Timestamp getTimestamp(int i)throws SQLException{Object obj=getObject(i);return obj instanceof java.util.Date?new Timestamp(((java.util.Date)obj).getTime()):(Timestamp)obj;}
+ public Timestamp getTimestamp(int i)throws SQLException{
+  Object obj=getObject(i);
+  if(obj==null)return null;
+  if(obj instanceof Timestamp)return (Timestamp)((Timestamp)obj).clone();
+  return new Timestamp(((java.util.Date)obj).getTime());
+ }
  public byte[]getBytes(int i)throws SQLException{return qNotSupportedObj();}
  /**
   * @deprecated depreciated in ResultSet
@@ -910,7 +916,11 @@ public class rm implements ResultSetMetaData{
  public int getScale(int i)throws SQLException{return 2;}
  public int isNullable(int i)throws SQLException{return 1;}
  public String getColumnLabel(int i)throws SQLException{return getColumnName(i);}
- public int getColumnType(int i)throws SQLException{return SQLTYPE[c.t(d[i-1])];}
+ public int getColumnType(int i)throws SQLException{
+  int type=c.t(d[i-1]);
+  // setNull uses SQLTYPE in reverse and binds Types.TIMESTAMP as a q datetime.
+  return type==Q_TIMESTAMP?Types.TIMESTAMP:SQLTYPE[type];
+ }
  public int getPrecision(int i)throws SQLException{return 11;} //SQLPREC[c.t(d[i-1])];}
  public boolean isSigned(int i)throws SQLException{return true;}
  public String getTableName(int i)throws SQLException{return"";}
