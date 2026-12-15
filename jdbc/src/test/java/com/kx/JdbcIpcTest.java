@@ -182,14 +182,14 @@ public class JdbcIpcTest {
             respondToText(peer, "TABLE_TYPE:", 3);
 
             Object[] tables = (Object[]) request(peer);
-            assertTrue(text(tables[0]).contains("TABLE_NAME:system"));
+            assertTrue(text(tables[0]).contains("TABLE_NAME:$[x=`VIEW;system\"b\""));
             assertArrayEquals(types, (String[]) tables[1]);
             peer.kr(table(4));
 
             respondToText(peer, "TYPE_NAME:", 5);
             assertTrue(text(request(peer)).endsWith(".Q.nct`trades"));
             peer.kr(table(6));
-            assertTrue(text(request(peer)).endsWith(".Q.nct`"));
+            assertTrue(text(request(peer)).contains("raze .Q.nct each t"));
             peer.kr(table(7));
         })) {
             DatabaseMetaData metadata = session.connection.getMetaData();
