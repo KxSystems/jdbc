@@ -943,6 +943,7 @@ public class rm implements ResultSetMetaData{
  * Information about kdb+ server capabilities
  */
 public class dm implements DatabaseMetaData{
+ private static final String ALL_TABLES="asc distinct(system\"a\"),@[value;`.Q.pt;`$()]";
  private final co co;
  /**
   * Provide connection details of server to which meta data should be retrieved
@@ -953,17 +954,17 @@ public class dm implements DatabaseMetaData{
  public ResultSet getSchemas()throws SQLException{return co.qx("([]TABLE_SCHEM:`symbol$())");}
  public ResultSet getTableTypes()throws SQLException{return co.qx("([]TABLE_TYPE:`TABLE`VIEW)");}
  public ResultSet getTables(String a,String b,String t,String[] x)throws SQLException{
-  if(x==null||x.length==0)
-    x=new String[]{"TABLE","VIEW"};
-  return co.qx("raze{([]TABLE_CAT:`;TABLE_SCHEM:`;TABLE_NAME:$[x=`VIEW;system\"b\";asc distinct(system\"a\"),@[value;`.Q.pt;`$()]];TABLE_TYPE:x)}each",x);
+  String[] types=(x==null||x.length==0)?new String[]{"TABLE","VIEW"}:x;
+  return co.qx("raze{([]TABLE_CAT:`;TABLE_SCHEM:`;TABLE_NAME:$[x=`VIEW;system\"b\";"+ALL_TABLES+"];TABLE_TYPE:x)}each",types);
  }
  public ResultSet getTypeInfo()throws SQLException{
   return co.qx("`DATA_TYPE xasc([]TYPE_NAME:`boolean`byte`short`int`long`real`float`symbol`date`time`timestamp;DATA_TYPE:16 -2 5 4 -5 7 8 12 91 92 93i;PRECISION:11i;LITERAL_PREFIX:`;LITERAL_SUFFIX:`;CREATE_PARAMS:`;NULLABLE:1h;CASE_SENSITIVE:1b;SEARCHABLE:1h;UNSIGNED_ATTRIBUTE:0b;FIXED_PREC_SCALE:0b;AUTO_INCREMENT:0b;LOCAL_TYPE_NAME:`;MINIMUM_SCALE:0h;MAXIMUM_SCALE:0h;SQL_DATA_TYPE:0i;SQL_DATETIME_SUB:0i;NUM_PREC_RADIX:10i)");
  }
  public ResultSet getColumns(String a,String b,String t,String c)throws SQLException{
-  if(t==null||t.startsWith("%"))
-    t="";
-  return co.qx("select TABLE_CAT:`,TABLE_SCHEM:`,TABLE_NAME:n,COLUMN_NAME:c,DATA_TYPE:0i,TYPE_NAME:`int$t,COLUMN_SIZE:2000000000i,BUFFER_LENGTH:0i,DECIMAL_DIGITS:16i,NUM_PREC_RADIX:10i,NULLABLE:1i,REMARKS:`,COLUMN_DEF:`,SQL_DATA_TYPE:0i,SQL_DATETIME_SUB:0i,CHAR_OCTET_LENGTH:2000000000i,ORDINAL_POSITION:`int$1+til count n,NULLABLE:`YES from .Q.nct`"+t);
+  String src=(t==null||t.isEmpty()||t.startsWith("%"))
+    ?"({[t]$[count t;raze .Q.nct each t;([]n:`$();c:`$();t:0#0)]}"+ALL_TABLES+")"
+    :".Q.nct`"+t;
+  return co.qx("select TABLE_CAT:`,TABLE_SCHEM:`,TABLE_NAME:n,COLUMN_NAME:c,DATA_TYPE:0i,TYPE_NAME:`int$t,COLUMN_SIZE:2000000000i,BUFFER_LENGTH:0i,DECIMAL_DIGITS:16i,NUM_PREC_RADIX:10i,NULLABLE:1i,REMARKS:`,COLUMN_DEF:`,SQL_DATA_TYPE:0i,SQL_DATETIME_SUB:0i,CHAR_OCTET_LENGTH:2000000000i,ORDINAL_POSITION:`int$1+til count n,NULLABLE:`YES from "+src);
  }
  public ResultSet getPrimaryKeys(String a,String b,String t)throws SQLException{
   q("getPrimaryKeys not supported");

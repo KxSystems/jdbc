@@ -189,7 +189,7 @@ public class JdbcIpcTest {
             respondToText(peer, "TYPE_NAME:", 5);
             assertTrue(text(request(peer)).endsWith(".Q.nct`trades"));
             peer.kr(table(6));
-            assertTrue(text(request(peer)).endsWith(".Q.nct`"));
+            assertTrue(text(request(peer)).contains("raze .Q.nct each t"));
             peer.kr(table(7));
         })) {
             DatabaseMetaData metadata = session.connection.getMetaData();
