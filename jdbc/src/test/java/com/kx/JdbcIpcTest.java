@@ -182,7 +182,7 @@ public class JdbcIpcTest {
             respondToText(peer, "TABLE_TYPE:", 3);
 
             Object[] tables = (Object[]) request(peer);
-            assertTrue(text(tables[0]).contains("TABLE_NAME:system"));
+            assertTrue(text(tables[0]).contains("TABLE_NAME:$[x=`VIEW;system\"b\""));
             assertArrayEquals(types, (String[]) tables[1]);
             peer.kr(table(4));
 
